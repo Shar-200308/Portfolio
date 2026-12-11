@@ -9,3 +9,6 @@ Backend/db.sqlite3
 frontend/node_modules/
 frontend/dist/
 frontend/.env.local
+
+# Netlify
+.netlify/
