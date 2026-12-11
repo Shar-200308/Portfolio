@@ -3,29 +3,30 @@ main {
   padding-top: 70px; /* offset for fixed navbar */
   min-height: 100vh;
   position: relative;
+  z-index: 1;
 }
 
-/* ===== Page Transition Animation ===== */
+/* ===== 3D Perspective Page Transition Animation ===== */
 .page-wrapper {
   width: 100%;
   min-height: calc(100vh - 70px);
+  perspective: 1400px;
 }
 
 .page-transition {
-  animation: pageEntrance 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  will-change: opacity, transform, filter;
+  animation: pageEntrance3D 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform-origin: center top;
+  will-change: opacity, transform;
 }
 
-@keyframes pageEntrance {
+@keyframes pageEntrance3D {
   0% {
     opacity: 0;
-    transform: translateY(18px);
-    filter: blur(4px);
+    transform: perspective(1200px) rotateX(4deg) translateY(22px) translateZ(-40px);
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
-    filter: blur(0);
+    transform: perspective(1200px) rotateX(0deg) translateY(0) translateZ(0);
   }
 }
 
@@ -47,31 +48,10 @@ main {
   overflow: hidden;
 }
 
-/* Alternating subtle tint */
-.demo-section:nth-child(even) {
-  background: var(--section-even);
-}
-
-/* Divider between sections */
 .demo-section + .demo-section {
   border-top: 1px solid var(--section-divider);
 }
 
-/* ===== Section Ambient Glow ===== */
-.demo-section::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    ellipse 60% 50% at 50% 0%,
-    rgba(99, 102, 241, 0.05) 0%,
-    transparent 70%
-  );
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* ===== Section Label (small eyebrow text) ===== */
 .section-label {
   font-size: 0.8rem;
   font-weight: 700;
@@ -98,7 +78,6 @@ main {
   background: linear-gradient(90deg, #a78bfa, transparent);
 }
 
-/* ===== Section Headings ===== */
 .demo-section h1 {
   font-size: clamp(2rem, 5vw, 3.5rem);
   font-weight: 800;
@@ -124,12 +103,6 @@ main {
   z-index: 1;
 }
 
-/* ===== Coming Soon Badge (placeholder for empty sections) ===== */
-.demo-section h1 + p {
-  margin-top: 0.25rem;
-}
-
-/* ===== Responsive ===== */
 @media (max-width: 768px) {
   .demo-section {
     padding: 4rem 1.5rem;

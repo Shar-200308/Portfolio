@@ -1,0 +1,28 @@
+.scene3d-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 75% 55% at 50% 0%, rgba(79, 70, 229, 0.14) 0%, transparent 65%),
+    radial-gradient(ellipse 55% 45% at 85% 75%, rgba(96, 165, 250, 0.08) 0%, transparent 60%),
+    #080912;
+}
+
+.scene3d-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.scene3d-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 45%,
+    transparent 45%,
+    rgba(6, 7, 15, 0.55) 100%
+  );
+  pointer-events: none;
+}

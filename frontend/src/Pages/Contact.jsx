@@ -6,13 +6,13 @@ import {
   ArrowUpRight,
   Loader2,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
 } from "lucide-react";
+import Tilt3DCard from "../components/Tilt3DCard";
 import "./Contact.css";
 
 const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
 
-// Feather / Lucide styled SVG icons for GitHub & LinkedIn
 function GithubIcon() {
   return (
     <svg
@@ -55,18 +55,18 @@ function Contact() {
     name: "",
     email: "",
     subject: "",
-    message: ""
+    message: "",
   });
   const [status, setStatus] = useState({
     loading: false,
     success: null,
-    error: null
+    error: null,
   });
 
   function handleChange(event) {
     setForm({
       ...form,
-      [event.target.name]: event.target.value
+      [event.target.name]: event.target.value,
     });
   }
 
@@ -78,9 +78,9 @@ function Contact() {
       const response = await fetch(`${API_BASE_URL}/api/contact/`, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
         },
-        body: JSON.stringify(form)
+        body: JSON.stringify(form),
       });
 
       const data = await response.json().catch(() => null);
@@ -102,13 +102,13 @@ function Contact() {
       setStatus({
         loading: false,
         success: "Thank you! Your message has been sent successfully.",
-        error: null
+        error: null,
       });
       setForm({
         name: "",
         email: "",
         subject: "",
-        message: ""
+        message: "",
       });
     } catch (err) {
       const message =
@@ -118,7 +118,7 @@ function Contact() {
       setStatus({
         loading: false,
         success: null,
-        error: message
+        error: message,
       });
     }
   }
@@ -128,7 +128,9 @@ function Contact() {
       <div className="contact-container">
         <div className="contact-heading">
           <p className="contact-label">GET IN TOUCH</p>
-          <h2>Let's Work <span>Together</span></h2>
+          <h2>
+            Let's Work <span>Together</span>
+          </h2>
           <p>
             Have a project idea or an opportunity? Feel free to
             contact me. I'd be happy to connect with you.
@@ -143,29 +145,32 @@ function Contact() {
               collaborations, or professional discussions.
             </p>
 
-            <a
+            <Tilt3DCard
+              as="a"
               href="mailto:sharan2003murali@gmail.com"
               className="contact-info-item"
+              maxTilt={8}
+              lift={10}
             >
-              <span className="contact-info-icon">
+              <span className="contact-info-icon depth-md">
                 <Mail size={21} />
               </span>
-              <span>
+              <span className="depth-sm">
                 <small>Email</small>
                 <strong>sharan2003murali@gmail.com</strong>
               </span>
-              <ArrowUpRight size={17} />
-            </a>
+              <ArrowUpRight size={17} className="contact-arrow depth-sm" />
+            </Tilt3DCard>
 
-            <div className="contact-info-item">
-              <span className="contact-info-icon">
+            <Tilt3DCard className="contact-info-item" maxTilt={8} lift={10}>
+              <span className="contact-info-icon depth-md">
                 <MapPin size={21} />
               </span>
-              <span>
+              <span className="depth-sm">
                 <small>Location</small>
                 <strong>Chennai, India</strong>
               </span>
-            </div>
+            </Tilt3DCard>
 
             <div className="contact-socials">
               <a
@@ -189,6 +194,7 @@ function Contact() {
           </div>
 
           <form className="contact-form" onSubmit={handleSubmit}>
+            <div className="contact-form-top-bar" aria-hidden="true" />
             <div className="contact-form-row">
               <div className="form-group">
                 <label htmlFor="contact-name">Your Name</label>

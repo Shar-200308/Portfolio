@@ -1,4 +1,5 @@
 import { ExternalLink, Award, FileText } from "lucide-react";
+import Tilt3DCard from "../components/Tilt3DCard";
 import "./certifications.css";
 
 const certificationsData = [
@@ -7,43 +8,43 @@ const certificationsData = [
     title: "Python for Data Science",
     provider: "Nptel",
     year: "2025",
-    link: "/certifications/Python for Data Science.pdf"
+    link: "/certifications/Python for Data Science.pdf",
   },
   {
-    id:2,
-    title:"Core Java",
-    provider:"Udemy",
-    year:"2026",
-    link:"/certifications/core java.pdf"
+    id: 2,
+    title: "Core Java",
+    provider: "Udemy",
+    year: "2026",
+    link: "/certifications/core java.pdf",
   },
   {
-    id:3,
-    title:"git",
-    provider:"Udemy",
-    year:"2026",
-    link:"/certifications/Git.pdf"
+    id: 3,
+    title: "git",
+    provider: "Udemy",
+    year: "2026",
+    link: "/certifications/Git.pdf",
   },
   {
-    id:4,
-    title:"JavaScript",
-    provider:"Udemy",
-    year:"2026",
-    link:"/certifications/JavaScript.pdf"
+    id: 4,
+    title: "JavaScript",
+    provider: "Udemy",
+    year: "2026",
+    link: "/certifications/JavaScript.pdf",
   },
   {
-    id:5,
-    title:"Mongdb",
-    provider:"Udemy",
-    year:"2026",
-    link:"/certifications/Mongodb.pdf"
+    id: 5,
+    title: "Mongdb",
+    provider: "Udemy",
+    year: "2026",
+    link: "/certifications/Mongodb.pdf",
   },
   {
-    id:6,
-    title:"MachineLearning",
-    provider:"Udemy",
-    year:"2026",
-    link:"/certifications/Machine Learning.pdf"
-  }
+    id: 6,
+    title: "MachineLearning",
+    provider: "Udemy",
+    year: "2026",
+    link: "/certifications/Machine Learning.pdf",
+  },
 ];
 
 function Certifications() {
@@ -52,23 +53,33 @@ function Certifications() {
       <div className="certification-container">
         <div className="certification-heading">
           <p className="certification-label">MY ACHIEVEMENTS</p>
-          <h2><span>Certifications</span></h2>
+          <h2>
+            <span>Certifications</span>
+          </h2>
         </div>
 
         <div className="certifications-grid">
           {certificationsData.map((cert) => (
-            <article className="cert-card" key={cert.id}>
-              <div className="cert-card-top">
+            <Tilt3DCard
+              as="article"
+              className="cert-card"
+              key={cert.id}
+              maxTilt={10}
+              lift={12}
+            >
+              <div className="cert-top-bar" aria-hidden="true" />
+
+              <div className="cert-card-top depth-md">
                 <div className="cert-icon">
                   <Award size={26} />
                 </div>
                 <span className="cert-year">{cert.year}</span>
               </div>
 
-              <h3>{cert.title}</h3>
-              <p className="cert-provider">{cert.provider}</p>
+              <h3 className="depth-md">{cert.title}</h3>
+              <p className="cert-provider depth-sm">{cert.provider}</p>
 
-              <div className="cert-card-footer">
+              <div className="cert-card-footer depth-md">
                 <a
                   href={cert.link}
                   target="_blank"
@@ -80,7 +91,7 @@ function Certifications() {
                   <ExternalLink size={15} />
                 </a>
               </div>
-            </article>
+            </Tilt3DCard>
           ))}
         </div>
       </div>

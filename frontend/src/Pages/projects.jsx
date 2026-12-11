@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { ExternalLink, Code2, Sparkles, FolderGit2 } from "lucide-react";
+import Tilt3DCard from "../components/Tilt3DCard";
 import "./projects.css";
 
-// Feather / Lucide styled GitHub SVG icon
 function GithubIcon() {
   return (
     <svg
@@ -26,23 +26,24 @@ const projectsData = [
     id: 1,
     title: "ZENBOT AI ASSISTANT",
     category: "Gen AI & Python",
-    description:"ZenBot is an intelligent, end-to-end recruitment automation platform designed for modern campus placement drives and talent acquisition. Built with Django, Google Gemini AI, LangChain, and Firebase, ZenBot bridges the gap between candidates and recruiters by automating candidate inquiries, resume parsing, ATS scoring, role recommendations, and HR pipeline management.",
-    technologies: ["LangChain","LLM","Html","Css","Js", "Django", "Python", "SQLite", "REST API"],
+    description:
+      "ZenBot is an intelligent, end-to-end recruitment automation platform designed for modern campus placement drives and talent acquisition. Built with Django, Google Gemini AI, LangChain, and Firebase, ZenBot bridges the gap between candidates and recruiters by automating candidate inquiries, resume parsing, ATS scoring, role recommendations, and HR pipeline management.",
+    technologies: ["LangChain", "LLM", "Html", "Css", "Js", "Django", "Python", "SQLite", "REST API"],
     github: "https://github.com/Shar-200308/Zenbot-Ai-Assistant",
     liveDemo: "https://zenbot-ai-assistant.onrender.com/",
-    featured: true
+    featured: true,
   },
   {
     id: 2,
     title: "WALFO",
     category: "Django & Angular",
-    description:"Walfo is a full-stack web application that lets students securely store, manage, and access academic documents with OTP-based email authentication and facial recognition as an additional security layer. Documents are stored on Cloudinary and served through a responsive Angular frontend.",
+    description:
+      "Walfo is a full-stack web application that lets students securely store, manage, and access academic documents with OTP-based email authentication and facial recognition as an additional security layer. Documents are stored on Cloudinary and served through a responsive Angular frontend.",
     technologies: ["Python", "Django", "Angular", "Supabase", "Cloudinary", "REST API"],
     github: "https://github.com/Mariyajebastin/Walfo-F",
     liveDemo: "https://walfo-app.netlify.app/",
-    featured: true
+    featured: true,
   },
-
 ];
 
 const categories = ["All", "Python", "Django / Python", "Gen AI"];
@@ -95,6 +96,7 @@ function Projects() {
           {categories.map((cat) => (
             <button
               key={cat}
+              type="button"
               className={`filter-btn ${activeCategory === cat ? "active" : ""}`}
               onClick={() => setActiveCategory(cat)}
             >
@@ -112,63 +114,72 @@ function Projects() {
             </div>
           ) : (
             filteredProjects.map((project) => (
-            <article className="project-card" key={project.id}>
-              <div className="project-card-header">
-                <div className="project-card-icon">
-                  <FolderGit2 size={24} />
-                </div>
-                <div className="project-badges">
-                  {project.featured && (
-                    <span className="featured-badge">
-                      <Sparkles size={12} /> Featured
-                    </span>
-                  )}
-                  <span className="category-badge">{project.category}</span>
-                </div>
-              </div>
+              <Tilt3DCard
+                as="article"
+                className="project-card"
+                key={project.id}
+                maxTilt={8}
+                lift={12}
+              >
+                <div className="project-card-top-bar" aria-hidden="true" />
 
-              <div className="project-card-body">
-                <h3>{project.title}</h3>
-                <p>{project.description}</p>
-              </div>
-
-              <div className="project-card-footer">
-                <div className="project-tags">
-                  {project.technologies.map((tech) => (
-                    <span className="tech-tag" key={tech}>
-                      {tech}
-                    </span>
-                  ))}
+                <div className="project-card-header depth-md">
+                  <div className="project-card-icon">
+                    <FolderGit2 size={24} />
+                  </div>
+                  <div className="project-badges">
+                    {project.featured && (
+                      <span className="featured-badge">
+                        <Sparkles size={12} /> Featured
+                      </span>
+                    )}
+                    <span className="category-badge">{project.category}</span>
+                  </div>
                 </div>
 
-                <div className="project-links">
-                  <a
-                    href={project.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="project-link github"
-                    aria-label={`View ${project.title} source code on GitHub`}
-                  >
-                    <GithubIcon />
-                    <span>Code</span>
-                  </a>
+                <div className="project-card-body depth-sm">
+                  <h3>{project.title}</h3>
+                  <p>{project.description}</p>
+                </div>
 
-                  {project.liveDemo && project.liveDemo !== "#" && (
+                <div className="project-card-footer depth-md">
+                  <div className="project-tags">
+                    {project.technologies.map((tech) => (
+                      <span className="tech-tag" key={tech}>
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="project-links">
                     <a
-                      href={project.liveDemo}
+                      href={project.github}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="project-link demo"
-                      aria-label={`View live demo of ${project.title}`}
+                      className="project-link github"
+                      aria-label={`View ${project.title} source code on GitHub`}
                     >
-                      <ExternalLink size={15} />
-                      <span>Live Demo</span>
+                      <GithubIcon />
+                      <span>Code</span>
                     </a>
-                  )}
+
+                    {project.liveDemo && project.liveDemo !== "#" && (
+                      <a
+                        href={project.liveDemo}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="project-link demo"
+                        aria-label={`View live demo of ${project.title}`}
+                      >
+                        <ExternalLink size={15} />
+                        <span>Live Demo</span>
+                      </a>
+                    )}
+                  </div>
                 </div>
-              </div>
-            </article>
-          )))}
+              </Tilt3DCard>
+            ))
+          )}
         </div>
       </div>
     </section>

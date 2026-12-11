@@ -1,0 +1,133 @@
+.skill-orbit-wrapper {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.skill-orbit-stage {
+  position: relative;
+  width: 100%;
+  height: 450px;
+  border-radius: 24px;
+  background: radial-gradient(circle at 50% 45%, #161832 0%, #0d0e1d 68%, #090a14 100%);
+  border: 1px solid rgba(167, 139, 250, 0.24);
+  box-shadow:
+    0 24px 50px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 5px 0 #161832;
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.skill-orbit-stage:active {
+  cursor: grabbing;
+}
+
+/* Concentric 3D axis rings inside the sphere chamber */
+.skill-orbit-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+  border: 1px dashed rgba(167, 139, 250, 0.2);
+  pointer-events: none;
+}
+
+.skill-orbit-ring.ring-a {
+  width: 300px;
+  height: 300px;
+  transform: translate(-50%, -50%) rotateX(68deg);
+}
+
+.skill-orbit-ring.ring-b {
+  width: 330px;
+  height: 330px;
+  border-color: rgba(96, 165, 250, 0.18);
+  transform: translate(-50%, -50%) rotateY(65deg) rotateZ(20deg);
+}
+
+.skill-orbit-hint {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 400;
+  width: max-content;
+  max-width: calc(100% - 1.75rem);
+  padding: 0.34rem 0.95rem;
+  border-radius: 999px;
+  background: #14162c;
+  border: 1px solid rgba(167, 139, 250, 0.28);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+  pointer-events: none;
+  text-align: center;
+}
+
+/* Individual 3D projected skill medallion (solid opaque slate, zero glass) */
+.skill-orbit-node {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.65rem 1rem;
+  border-radius: 14px;
+  background: linear-gradient(155deg, #1b1e38 0%, #101224 100%);
+  border: 1px solid rgba(167, 139, 250, 0.28);
+  box-shadow:
+    0 12px 24px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  color: var(--text-color);
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  white-space: nowrap;
+}
+
+.skill-orbit-node:hover,
+.skill-orbit-node.selected {
+  border-color: #a78bfa;
+  background: linear-gradient(155deg, #262b52 0%, #161936 100%);
+  box-shadow:
+    0 16px 32px rgba(0, 0, 0, 0.55),
+    0 0 22px rgba(167, 139, 250, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.skill-orbit-node i {
+  font-size: 1.45rem;
+  line-height: 1;
+}
+
+.skill-orbit-node i.devicon-github-original,
+.skill-orbit-node i.devicon-django-plain {
+  color: #e2e8f0;
+}
+
+.skill-orbit-node span {
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+@media (max-width: 900px) {
+  .skill-orbit-stage {
+    height: 360px;
+  }
+
+  .skill-orbit-ring.ring-a {
+    width: 220px;
+    height: 220px;
+  }
+
+  .skill-orbit-ring.ring-b {
+    width: 250px;
+    height: 250px;
+  }
+}

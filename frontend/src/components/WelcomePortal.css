@@ -1,74 +1,34 @@
-/* ===== Fullscreen Welcome Portal Gate ===== */
+/* ===== Fullscreen 3D Welcome Portal Gate (Opaque Tactile 3D, Zero Glass) ===== */
 .welcome-portal {
   position: fixed;
   inset: 0;
-  z-index: 99999;
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #090d16;
-  overflow: hidden;
-  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-              filter 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, transform, filter;
+  padding: 1.5rem;
+  overflow-y: auto;
+  perspective: 1200px;
+  transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
 }
 
 .welcome-portal.unlocking {
   opacity: 0;
-  transform: scale(1.08);
-  filter: blur(10px);
+  transform: perspective(1200px) translateZ(160px) scale(1.06);
   pointer-events: none;
 }
 
-/* Ambient Radial Glows */
-.welcome-portal-bg {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
+/* Entrance animation sits on outer shell so Tilt3DCard transform stays free to tilt */
+.welcome-card-shell {
+  width: 100%;
+  max-width: 440px;
+  margin: auto;
+  animation: welcomeCardEntrance 0.7s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.welcome-glow-1 {
-  position: absolute;
-  top: 15%;
-  left: 20%;
-  width: 50vw;
-  height: 50vh;
-  background: radial-gradient(circle, rgba(167, 139, 250, 0.18) 0%, transparent 65%);
-  filter: blur(50px);
-  animation: glowFloat 10s ease-in-out infinite alternate;
-}
-
-.welcome-glow-2 {
-  position: absolute;
-  bottom: 15%;
-  right: 20%;
-  width: 55vw;
-  height: 55vh;
-  background: radial-gradient(circle, rgba(96, 165, 250, 0.16) 0%, transparent 65%);
-  filter: blur(60px);
-  animation: glowFloat 12s ease-in-out infinite alternate-reverse;
-}
-
-@keyframes glowFloat {
-  0% { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(30px, -20px) scale(1.1); }
-}
-
-/* Background Subtle Grid Texture */
-.welcome-portal::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: 
-    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-  background-size: 50px 50px;
-  pointer-events: none;
-  opacity: 0.6;
-}
-
-/* Central Portal Card */
+/* Central Sculpted 3D Monolith Card (Solid Obsidian-Slate, Zero Blur/Glass) */
 .welcome-card {
   position: relative;
   z-index: 10;
@@ -76,27 +36,36 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 3rem 2.5rem;
-  max-width: 440px;
-  width: 90%;
+  padding: 3rem 2.5rem 2.75rem;
+  width: 100%;
   border-radius: 28px;
-  background: rgba(15, 23, 42, 0.65);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5),
-              0 0 40px rgba(167, 139, 250, 0.12);
-  animation: cardEntrance 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  background: linear-gradient(155deg, #171a33 0%, #101224 58%, #0b0c19 100%);
+  border: 1px solid rgba(167, 139, 250, 0.28);
+  box-shadow:
+    0 32px 70px rgba(0, 0, 0, 0.72),
+    0 6px 0 #1c1f40,
+    inset 0 1px 0 rgba(255, 255, 255, 0.11);
 }
 
-@keyframes cardEntrance {
+.welcome-card-top-bar {
+  position: absolute;
+  top: 0;
+  left: 16%;
+  right: 16%;
+  height: 3px;
+  border-radius: 0 0 6px 6px;
+  background: linear-gradient(90deg, #7c3aed, #60a5fa, #a78bfa);
+  box-shadow: 0 4px 18px rgba(124, 58, 237, 0.55);
+}
+
+@keyframes welcomeCardEntrance {
   0% {
     opacity: 0;
-    transform: translateY(24px) scale(0.96);
+    transform: perspective(1000px) rotateX(8deg) translateY(28px) scale(0.95);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: perspective(1000px) rotateX(0deg) translateY(0) scale(1);
   }
 }
 
@@ -105,11 +74,12 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.35rem 0.9rem;
+  padding: 0.38rem 0.95rem;
   border-radius: 999px;
-  background: rgba(167, 139, 250, 0.1);
-  border: 1px solid rgba(167, 139, 250, 0.25);
-  font-size: 0.75rem;
+  background: #141730;
+  border: 1px solid rgba(167, 139, 250, 0.32);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -128,47 +98,85 @@
 
 @keyframes pulseDot {
   0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.4; transform: scale(0.75); }
+  50% { opacity: 0.45; transform: scale(0.75); }
 }
 
-/* Avatar Button Wrapper */
+/* Avatar 3D Gyroscope Button */
 .welcome-avatar-btn {
   position: relative;
   background: none;
   border: none;
   padding: 0;
+  border-radius: 50%;
   cursor: pointer;
-  outline: none;
-  margin-bottom: 1.75rem;
-  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  margin-bottom: 1.9rem;
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.welcome-avatar-btn:focus-visible {
+  outline: 3px solid #a78bfa;
+  outline-offset: 8px;
 }
 
 .welcome-avatar-btn:hover {
-  transform: scale(1.06);
+  transform: translateZ(38px) scale(1.06);
 }
 
 .welcome-avatar-btn:active {
-  transform: scale(0.98);
+  transform: translateZ(26px) scale(0.97);
 }
 
-/* Rotating Gradient Ring */
+/* 3D Tilted Gyro Rings around Avatar */
+.welcome-gyro-ring {
+  position: absolute;
+  inset: -16px;
+  border-radius: 50%;
+  border: 2px solid rgba(167, 139, 250, 0.45);
+  pointer-events: none;
+}
+
+.welcome-gyro-ring.ring-outer {
+  animation: gyroSpinA 9s linear infinite;
+}
+
+.welcome-gyro-ring.ring-inner {
+  inset: -10px;
+  border-color: rgba(96, 165, 250, 0.5);
+  border-style: dashed;
+  animation: gyroSpinB 7s linear infinite;
+}
+
+@keyframes gyroSpinA {
+  0% { transform: rotateX(64deg) rotateY(16deg) rotateZ(0deg); }
+  100% { transform: rotateX(64deg) rotateY(16deg) rotateZ(360deg); }
+}
+
+@keyframes gyroSpinB {
+  0% { transform: rotateX(-58deg) rotateY(-24deg) rotateZ(360deg); }
+  100% { transform: rotateX(-58deg) rotateY(-24deg) rotateZ(0deg); }
+}
+
+/* Solid Bezel Ring */
 .welcome-avatar-ring {
   position: relative;
-  width: 140px;
-  height: 140px;
+  width: 138px;
+  height: 138px;
   border-radius: 50%;
   padding: 4px;
-  background: linear-gradient(135deg, #a78bfa, #60a5fa, #38bdf8, #a78bfa);
+  background: linear-gradient(135deg, #a78bfa, #60a5fa, #4f46e5, #a78bfa);
   background-size: 300% 300%;
   animation: ringGradientRotate 6s ease infinite;
-  box-shadow: 0 0 25px rgba(167, 139, 250, 0.5),
-              0 0 50px rgba(96, 165, 250, 0.25);
-  transition: box-shadow 0.4s ease;
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.6),
+    0 0 28px rgba(124, 58, 237, 0.4);
+  transition: box-shadow 0.35s ease;
 }
 
 .welcome-avatar-btn:hover .welcome-avatar-ring {
-  box-shadow: 0 0 35px rgba(167, 139, 250, 0.8),
-              0 0 70px rgba(96, 165, 250, 0.45);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.65),
+    0 0 42px rgba(167, 139, 250, 0.65);
 }
 
 @keyframes ringGradientRotate {
@@ -177,76 +185,52 @@
   100% { background-position: 0% 50%; }
 }
 
-/* User Photo */
 .welcome-avatar-img {
   width: 100%;
   height: 100%;
   border-radius: 50%;
   object-fit: cover;
   display: block;
-  border: 3px solid #090d16;
+  border: 3px solid #0b0c19;
 }
 
-/* Click Overlay Badge on Avatar */
+/* Opaque Hover Badge Overlay (no blur/glass) */
 .welcome-avatar-overlay {
   position: absolute;
   inset: 4px;
   border-radius: 50%;
-  background: rgba(15, 23, 42, 0.45);
-  backdrop-filter: blur(2px);
+  background: rgba(11, 12, 25, 0.72);
   display: flex;
   align-items: center;
   justify-content: center;
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.25s ease;
   color: #ffffff;
 }
 
-.welcome-avatar-btn:hover .welcome-avatar-overlay {
+.welcome-avatar-btn:hover .welcome-avatar-overlay,
+.welcome-avatar-btn:focus-visible .welcome-avatar-overlay {
   opacity: 1;
-}
-
-/* Shockwave Ripple Effect */
-.welcome-avatar-ripple {
-  position: absolute;
-  inset: -12px;
-  border-radius: 50%;
-  border: 2px solid rgba(167, 139, 250, 0.5);
-  animation: avatarRipple 2.4s infinite cubic-bezier(0.2, 0.8, 0.2, 1);
-  pointer-events: none;
-}
-
-@keyframes avatarRipple {
-  0% {
-    transform: scale(0.9);
-    opacity: 0.8;
-  }
-  100% {
-    transform: scale(1.3);
-    opacity: 0;
-  }
 }
 
 /* Profile Text */
 .welcome-name {
-  font-size: 1.75rem;
+  font-size: 1.85rem;
   font-weight: 800;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
   margin: 0 0 0.35rem;
-  background: linear-gradient(135deg, #ffffff 20%, #c4b5fd 70%, #93c5fd 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: #ffffff;
+  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
 }
 
 .welcome-role {
   font-size: 0.95rem;
-  color: #94a3b8;
+  color: #9aa0bd;
   margin: 0 0 2rem;
   line-height: 1.5;
 }
 
-/* Enter Portfolio Button */
+/* Tactile Extruded 3D Enter Button */
 .welcome-enter-btn {
   display: inline-flex;
   align-items: center;
@@ -256,14 +240,22 @@
   padding: 0.95rem 1.5rem;
   border-radius: 16px;
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 700;
   color: #ffffff;
   background: linear-gradient(135deg, #7c3aed, #4f46e5);
-  border: none;
+  border: 1px solid rgba(196, 181, 253, 0.35);
   cursor: pointer;
-  box-shadow: 0 10px 28px rgba(99, 102, 241, 0.4);
-  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
-              box-shadow 0.25s ease;
+  box-shadow:
+    0 6px 0 #312e81,
+    0 14px 28px rgba(79, 70, 229, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+              box-shadow 0.2s ease;
+}
+
+.welcome-enter-btn:focus-visible {
+  outline: 3px solid #c4b5fd;
+  outline-offset: 4px;
 }
 
 .welcome-enter-btn svg {
@@ -271,27 +263,32 @@
 }
 
 .welcome-enter-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 36px rgba(99, 102, 241, 0.55);
+  transform: translateZ(24px) translateY(-2px);
+  box-shadow:
+    0 8px 0 #312e81,
+    0 20px 36px rgba(79, 70, 229, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 .welcome-enter-btn:hover svg {
-  transform: translateX(3px);
+  transform: translateX(4px);
 }
 
 .welcome-enter-btn:active {
-  transform: translateY(0);
+  transform: translateZ(20px) translateY(3px);
+  box-shadow:
+    0 2px 0 #312e81,
+    0 8px 16px rgba(79, 70, 229, 0.35);
 }
 
-/* Subtle Hint Note */
+/* Hint */
 .welcome-hint {
-  margin: 1.25rem 0 0;
-  font-size: 0.8rem;
-  color: #64748b;
+  margin: 1.3rem 0 0;
+  font-size: 0.78rem;
+  color: #7c83a6;
   letter-spacing: 0.02em;
 }
 
-/* Responsive */
 @media (max-width: 480px) {
   .welcome-card {
     padding: 2.25rem 1.5rem;
@@ -299,11 +296,29 @@
   }
 
   .welcome-avatar-ring {
-    width: 120px;
-    height: 120px;
+    width: 118px;
+    height: 118px;
   }
 
   .welcome-name {
-    font-size: 1.5rem;
+    font-size: 1.55rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-portal {
+    transition: opacity 0.15s ease;
+  }
+
+  .welcome-portal.unlocking {
+    transform: none;
+  }
+
+  .welcome-card-shell,
+  .welcome-badge-dot,
+  .welcome-gyro-ring.ring-outer,
+  .welcome-gyro-ring.ring-inner,
+  .welcome-avatar-ring {
+    animation: none;
   }
 }

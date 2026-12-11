@@ -1,0 +1,69 @@
+.tilt3d-card {
+  --rx: 0deg;
+  --ry: 0deg;
+  --gx: 50%;
+  --gy: 20%;
+  --glare-opacity: 0;
+  --tz: 0px;
+  position: relative;
+  transform-style: preserve-3d;
+  transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry)) translateZ(var(--tz));
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+              border-color 0.3s ease,
+              box-shadow 0.35s ease;
+  will-change: transform;
+}
+
+.tilt3d-card:not(.is-tilting) {
+  transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
+              border-color 0.3s ease,
+              box-shadow 0.35s ease;
+}
+
+/* Crisp satin-metallic directional reflection (opaque surface sheen, no glass) */
+.tilt3d-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  opacity: var(--glare-opacity);
+  transition: opacity 0.3s ease;
+  background: radial-gradient(
+    420px circle at var(--gx) var(--gy),
+    rgba(196, 181, 253, 0.14) 0%,
+    rgba(96, 165, 250, 0.06) 35%,
+    transparent 70%
+  );
+  mix-blend-mode: screen;
+}
+
+/* Z-depth helpers for child layers inside preserve-3d */
+.depth-sm {
+  transform: translateZ(14px);
+}
+
+.depth-md {
+  transform: translateZ(24px);
+}
+
+.depth-lg {
+  transform: translateZ(36px);
+}
+
+@media (prefers-reduced-motion: reduce), (hover: none) {
+  .tilt3d-card {
+    transform: none !important;
+    transform-style: flat;
+  }
+
+  .tilt3d-sheen {
+    display: none;
+  }
+
+  .depth-sm,
+  .depth-md,
+  .depth-lg {
+    transform: none;
+  }
+}
