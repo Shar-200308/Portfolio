@@ -13,12 +13,12 @@ const MODE_TARGETS = {
     accentHex: 0xa78bfa,
   },
   home: {
-    desktopPos: [2.35, 0.1, -1.6],
-    mobilePos: [0, 1.4, -3.4],
-    scale: 1.0,
-    gridY: -3.3,
-    gridOpacity: 0.22,
-    coreSpeed: 0.38,
+    desktopPos: [4.1, 0.4, -4.6],
+    mobilePos: [0, 2.2, -5.4],
+    scale: 0.84,
+    gridY: -3.5,
+    gridOpacity: 0.2,
+    coreSpeed: 0.36,
     accentHex: 0x818cf8,
   },
   about: {
