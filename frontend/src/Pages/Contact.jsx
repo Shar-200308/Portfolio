@@ -1,29 +1,36 @@
 import { useState } from "react";
 import {
   Mail,
+  Phone,
   MapPin,
+  FileText,
+  Copy,
+  Check,
   Send,
-  ArrowUpRight,
   Loader2,
   CheckCircle2,
   AlertCircle,
+  ArrowUpRight,
 } from "lucide-react";
-import Tilt3DCard from "../components/Tilt3DCard";
+import { PROFILE } from "../data/profile";
 import "./Contact.css";
 
-const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"
+).replace(/\/+$/, "");
 
 function GithubIcon() {
   return (
     <svg
-      width="20"
-      height="20"
+      width="17"
+      height="17"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
+      aria-hidden="true"
     >
       <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
       <path d="M9 18c-4.51 2-5-2-7-2" />
@@ -34,14 +41,15 @@ function GithubIcon() {
 function LinkedinIcon() {
   return (
     <svg
-      width="20"
-      height="20"
+      width="17"
+      height="17"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
+      aria-hidden="true"
     >
       <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
       <rect x="2" y="9" width="4" height="12" />
@@ -61,7 +69,9 @@ function Contact() {
     loading: false,
     success: null,
     error: null,
+    isNetworkError: false,
   });
+  const [copiedField, setCopiedField] = useState(null);
 
   function handleChange(event) {
     setForm({
@@ -70,9 +80,50 @@ function Contact() {
     });
   }
 
+  async function handleCopy(field, value) {
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch {
+      const textarea = document.createElement("textarea");
+      textarea.value = value;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "absolute";
+      textarea.style.left = "-9999px";
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+    }
+
+    setCopiedField(field);
+    window.setTimeout(() => {
+      setCopiedField((current) => (current === field ? null : current));
+    }, 2000);
+  }
+
+  function buildMailtoHref() {
+    const subject = encodeURIComponent(
+      form.subject || "Portfolio Inquiry — Software Engineer"
+    );
+    const bodyLines = [
+      form.message || "Hi Sharan,",
+      "",
+      form.name ? `From: ${form.name}` : "",
+      form.email ? `Reply-To: ${form.email}` : "",
+    ]
+      .filter((line, idx) => line !== "" || idx === 1)
+      .join("\n");
+    return `mailto:${PROFILE.email}?subject=${subject}&body=${encodeURIComponent(bodyLines)}`;
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
-    setStatus({ loading: true, success: null, error: null });
+    setStatus({
+      loading: true,
+      success: null,
+      error: null,
+      isNetworkError: false,
+    });
 
     try {
       const response = await fetch(`${API_BASE_URL}/api/contact/`, {
@@ -101,8 +152,9 @@ function Contact() {
 
       setStatus({
         loading: false,
-        success: "Thank you! Your message has been sent successfully.",
+        success: "Thank you! Your message has been delivered successfully.",
         error: null,
+        isNetworkError: false,
       });
       setForm({
         name: "",
@@ -111,90 +163,173 @@ function Contact() {
         message: "",
       });
     } catch (err) {
-      const message =
-        err.name === "TypeError"
-          ? "Cannot connect to server. Please ensure the Django backend is running."
-          : err.message || "An unexpected error occurred.";
+      const isNetworkError = err.name === "TypeError";
+      const message = isNetworkError
+        ? "Could not reach the message server right now. You can send your message directly using your email client below."
+        : err.message || "An unexpected error occurred.";
       setStatus({
         loading: false,
         success: null,
         error: message,
+        isNetworkError,
       });
     }
   }
 
   return (
-    <section id="contact" className="contact">
-      <div className="contact-container">
-        <div className="contact-heading">
-          <p className="contact-label">GET IN TOUCH</p>
-          <h2>
-            Let's Work <span>Together</span>
-          </h2>
-          <p>
-            Have a project idea or an opportunity? Feel free to
-            contact me. I'd be happy to connect with you.
+    <section id="contact" className="page-section contact-page">
+      <div className="container">
+        <header className="page-header">
+          <p className="eyebrow">05 / GET IN TOUCH</p>
+          <h1 className="display-title">
+            Let&apos;s Work <em>Together</em>
+          </h1>
+          <p className="lead-text">
+            Open to Software Engineer roles, full-stack collaborations, and
+            technical conversations. Feel free to reach out directly or send a
+            note below.
           </p>
-        </div>
+        </header>
 
-        <div className="contact-content">
-          <div className="contact-info">
-            <h3>Contact Information</h3>
-            <p className="contact-info-description">
-              Reach out for software development opportunities,
-              collaborations, or professional discussions.
-            </p>
+        <div className="contact-grid">
+          {/* Left Info Column */}
+          <div className="contact-info-col">
+            <div className="ed-card contact-availability">
+              <div className="availability-top">
+                <span className="chip chip-live">{PROFILE.availability}</span>
+                <span className="availability-tz">IST · UTC+5:30</span>
+              </div>
+              <p className="availability-copy">
+                Currently based in {PROFILE.location} and actively considering
+                full-time engineering opportunities and impactful software
+                builds.
+              </p>
+            </div>
 
-            <Tilt3DCard
-              as="a"
-              href="mailto:sharan2003murali@gmail.com"
-              className="contact-info-item"
-              maxTilt={8}
-              lift={10}
-            >
-              <span className="contact-info-icon depth-md">
-                <Mail size={21} />
-              </span>
-              <span className="depth-sm">
-                <small>Email</small>
-                <strong>sharan2003murali@gmail.com</strong>
-              </span>
-              <ArrowUpRight size={17} className="contact-arrow depth-sm" />
-            </Tilt3DCard>
+            <div className="contact-cards-stack">
+              {/* Email Card */}
+              <div className="ed-card contact-detail-card">
+                <a
+                  href={`mailto:${PROFILE.email}`}
+                  className="contact-detail-link"
+                >
+                  <span className="contact-detail-icon" aria-hidden="true">
+                    <Mail size={18} />
+                  </span>
+                  <span className="contact-detail-text">
+                    <small>Email</small>
+                    <strong>{PROFILE.email}</strong>
+                  </span>
+                </a>
+                <button
+                  type="button"
+                  className={`contact-copy-btn ${copiedField === "email" ? "is-copied" : ""}`}
+                  onClick={() => handleCopy("email", PROFILE.email)}
+                  aria-label="Copy email address"
+                >
+                  {copiedField === "email" ? (
+                    <>
+                      <Check size={14} aria-hidden="true" />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={14} aria-hidden="true" />
+                      <span>Copy</span>
+                    </>
+                  )}
+                </button>
+              </div>
 
-            <Tilt3DCard className="contact-info-item" maxTilt={8} lift={10}>
-              <span className="contact-info-icon depth-md">
-                <MapPin size={21} />
-              </span>
-              <span className="depth-sm">
-                <small>Location</small>
-                <strong>Chennai, India</strong>
-              </span>
-            </Tilt3DCard>
+              {/* Phone Card */}
+              <div className="ed-card contact-detail-card">
+                <a href={PROFILE.phoneHref} className="contact-detail-link">
+                  <span className="contact-detail-icon" aria-hidden="true">
+                    <Phone size={18} />
+                  </span>
+                  <span className="contact-detail-text">
+                    <small>Phone</small>
+                    <strong>{PROFILE.phone}</strong>
+                  </span>
+                </a>
+                <button
+                  type="button"
+                  className={`contact-copy-btn ${copiedField === "phone" ? "is-copied" : ""}`}
+                  onClick={() => handleCopy("phone", PROFILE.phone)}
+                  aria-label="Copy phone number"
+                >
+                  {copiedField === "phone" ? (
+                    <>
+                      <Check size={14} aria-hidden="true" />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={14} aria-hidden="true" />
+                      <span>Copy</span>
+                    </>
+                  )}
+                </button>
+              </div>
 
-            <div className="contact-socials">
-              <a
-                href="https://github.com/Shar-200308"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="GitHub"
-              >
-                <GithubIcon />
-              </a>
+              {/* Location Card */}
+              <div className="ed-card contact-detail-card">
+                <div className="contact-detail-link is-static">
+                  <span className="contact-detail-icon" aria-hidden="true">
+                    <MapPin size={18} />
+                  </span>
+                  <span className="contact-detail-text">
+                    <small>Location</small>
+                    <strong>{PROFILE.location}</strong>
+                  </span>
+                </div>
+              </div>
+            </div>
 
-              <a
-                href="https://www.linkedin.com/in/sharan-m-30b5492a4/"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="LinkedIn"
-              >
-                <LinkedinIcon />
-              </a>
+            {/* External Links */}
+            <div className="contact-links-block">
+              <span className="contact-kicker">PROFILES &amp; RESUME</span>
+              <div className="contact-links-row">
+                <a
+                  href={PROFILE.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-outline"
+                >
+                  <GithubIcon />
+                  <span>GitHub</span>
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+                <a
+                  href={PROFILE.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-outline"
+                >
+                  <LinkedinIcon />
+                  <span>LinkedIn</span>
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+                <a
+                  href={PROFILE.resumePdf}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-primary"
+                >
+                  <FileText size={16} aria-hidden="true" />
+                  <span>View Resume PDF</span>
+                </a>
+              </div>
             </div>
           </div>
 
-          <form className="contact-form" onSubmit={handleSubmit}>
-            <div className="contact-form-top-bar" aria-hidden="true" />
+          {/* Right Form Column */}
+          <form className="ed-card contact-form-card" onSubmit={handleSubmit}>
+            <div className="contact-form-header">
+              <span className="contact-kicker">SEND A MESSAGE</span>
+              <h2 className="contact-form-title">Direct Inquiry</h2>
+            </div>
+
             <div className="contact-form-row">
               <div className="form-group">
                 <label htmlFor="contact-name">Your Name</label>
@@ -202,7 +337,7 @@ function Contact() {
                   id="contact-name"
                   name="name"
                   type="text"
-                  placeholder="Enter your name"
+                  placeholder="Jane Doe"
                   value={form.name}
                   onChange={handleChange}
                   required
@@ -215,7 +350,7 @@ function Contact() {
                   id="contact-email"
                   name="email"
                   type="email"
-                  placeholder="Enter your email"
+                  placeholder="jane@company.com"
                   value={form.email}
                   onChange={handleChange}
                   required
@@ -229,7 +364,7 @@ function Contact() {
                 id="contact-subject"
                 name="subject"
                 type="text"
-                placeholder="What is this about?"
+                placeholder="Software Engineer Opportunity"
                 value={form.subject}
                 onChange={handleChange}
                 required
@@ -242,7 +377,7 @@ function Contact() {
                 id="contact-message"
                 name="message"
                 rows="5"
-                placeholder="Write your message here..."
+                placeholder="Share a brief note about the role, project, or question..."
                 value={form.message}
                 onChange={handleChange}
                 required
@@ -250,37 +385,52 @@ function Contact() {
             </div>
 
             {status.success && (
-              <div className="contact-status contact-status-success">
-                <CheckCircle2 size={18} />
+              <div className="contact-status contact-status-success" role="status">
+                <CheckCircle2 size={18} aria-hidden="true" />
                 <span>{status.success}</span>
               </div>
             )}
 
             {status.error && (
-              <div className="contact-status contact-status-error">
-                <AlertCircle size={18} />
-                <span>{status.error}</span>
+              <div className="contact-status contact-status-error" role="alert">
+                <div className="contact-error-row">
+                  <AlertCircle size={18} aria-hidden="true" />
+                  <span>{status.error}</span>
+                </div>
+                {status.isNetworkError && (
+                  <a
+                    href={buildMailtoHref()}
+                    className="btn btn-outline contact-mailto-fallback"
+                  >
+                    <Mail size={15} aria-hidden="true" />
+                    <span>Send via Email instead</span>
+                    <ArrowUpRight size={14} aria-hidden="true" />
+                  </a>
+                )}
               </div>
             )}
 
             <button
               type="submit"
-              className="contact-submit"
+              className="btn btn-accent contact-submit-btn"
               disabled={status.loading}
             >
               {status.loading ? (
                 <>
-                  Sending... <Loader2 size={17} className="contact-spin" />
+                  <Loader2 size={16} className="contact-spin" aria-hidden="true" />
+                  <span>Sending Message...</span>
                 </>
               ) : (
                 <>
-                  Send Message <Send size={17} />
+                  <span>Send Message</span>
+                  <Send size={16} aria-hidden="true" />
                 </>
               )}
             </button>
 
             <p className="contact-form-note">
-              Your message will be delivered directly to my inbox.
+              Prefer email? Write directly to{" "}
+              <a href={`mailto:${PROFILE.email}`}>{PROFILE.email}</a>.
             </p>
           </form>
         </div>

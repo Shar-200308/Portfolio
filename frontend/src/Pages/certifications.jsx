@@ -1,97 +1,101 @@
-import { ExternalLink, Award, FileText } from "lucide-react";
-import Tilt3DCard from "../components/Tilt3DCard";
+import { useState } from "react";
+import { Award, FileText, ArrowUpRight } from "lucide-react";
+import { CERTIFICATIONS } from "../data/profile";
 import "./certifications.css";
 
-const certificationsData = [
-  {
-    id: 1,
-    title: "Python for Data Science",
-    provider: "Nptel",
-    year: "2025",
-    link: "/certifications/Python for Data Science.pdf",
-  },
-  {
-    id: 2,
-    title: "Core Java",
-    provider: "Udemy",
-    year: "2026",
-    link: "/certifications/core java.pdf",
-  },
-  {
-    id: 3,
-    title: "git",
-    provider: "Udemy",
-    year: "2026",
-    link: "/certifications/Git.pdf",
-  },
-  {
-    id: 4,
-    title: "JavaScript",
-    provider: "Udemy",
-    year: "2026",
-    link: "/certifications/JavaScript.pdf",
-  },
-  {
-    id: 5,
-    title: "Mongdb",
-    provider: "Udemy",
-    year: "2026",
-    link: "/certifications/Mongodb.pdf",
-  },
-  {
-    id: 6,
-    title: "MachineLearning",
-    provider: "Udemy",
-    year: "2026",
-    link: "/certifications/Machine Learning.pdf",
-  },
-];
-
 function Certifications() {
+  const [filter, setFilter] = useState("all");
+
+  const resumeCount = CERTIFICATIONS.filter((cert) => cert.onResume).length;
+  const visibleCerts =
+    filter === "resume"
+      ? CERTIFICATIONS.filter((cert) => cert.onResume)
+      : CERTIFICATIONS;
+
   return (
-    <section id="certificate" className="certifications">
-      <div className="certification-container">
-        <div className="certification-heading">
-          <p className="certification-label">MY ACHIEVEMENTS</p>
-          <h2>
-            <span>Certifications</span>
-          </h2>
+    <section id="certificate" className="page-section certs-page">
+      <div className="container">
+        <header className="page-header">
+          <p className="eyebrow">04 / CREDENTIALS</p>
+          <h1 className="display-title">
+            Verified <em>Certifications</em>
+          </h1>
+          <p className="lead-text">
+            Completed technical certifications spanning Python data science,
+            JavaScript, MongoDB, Git workflows, Core Java, and machine learning.
+          </p>
+        </header>
+
+        {/* Subtle Filter Toolbar */}
+        <div className="certs-toolbar">
+          <div
+            className="certs-filter-tabs"
+            role="tablist"
+            aria-label="Filter certifications"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={filter === "all"}
+              className={`cert-filter-btn ${filter === "all" ? "active" : ""}`}
+              onClick={() => setFilter("all")}
+            >
+              All ({CERTIFICATIONS.length})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={filter === "resume"}
+              className={`cert-filter-btn ${filter === "resume" ? "active" : ""}`}
+              onClick={() => setFilter("resume")}
+            >
+              On Resume ({resumeCount})
+            </button>
+          </div>
+          <span className="certs-providers-meta">NPTEL · Udemy</span>
         </div>
 
-        <div className="certifications-grid">
-          {certificationsData.map((cert) => (
-            <Tilt3DCard
-              as="article"
-              className="cert-card"
-              key={cert.id}
-              maxTilt={10}
-              lift={12}
-            >
-              <div className="cert-top-bar" aria-hidden="true" />
-
-              <div className="cert-card-top depth-md">
-                <div className="cert-icon">
-                  <Award size={26} />
+        {/* Architectural Ledger Grid */}
+        <div className="certs-grid">
+          {visibleCerts.map((cert, idx) => (
+            <article className="ed-card cert-card" key={cert.id}>
+              <div className="cert-card-top">
+                <span className="cert-index">
+                  {String(idx + 1).padStart(2, "0")}
+                </span>
+                <div className="cert-badges">
+                  {cert.onResume && (
+                    <span className="chip chip-accent">On Resume</span>
+                  )}
+                  <span className="cert-year">{cert.year}</span>
                 </div>
-                <span className="cert-year">{cert.year}</span>
               </div>
 
-              <h3 className="depth-md">{cert.title}</h3>
-              <p className="cert-provider depth-sm">{cert.provider}</p>
+              <div className="cert-card-body">
+                <span className="cert-icon-well" aria-hidden="true">
+                  <Award size={20} />
+                </span>
+                <div>
+                  <h2 className="cert-title">{cert.title}</h2>
+                  <p className="cert-provider">{cert.provider}</p>
+                </div>
+              </div>
 
-              <div className="cert-card-footer depth-md">
+              <div className="cert-card-footer">
                 <a
                   href={cert.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="cert-view-link"
+                  className="cert-pdf-link"
                 >
-                  <FileText size={17} />
-                  View Certificate
-                  <ExternalLink size={15} />
+                  <span className="cert-pdf-label">
+                    <FileText size={15} aria-hidden="true" />
+                    <span>View Certificate PDF</span>
+                  </span>
+                  <ArrowUpRight size={16} aria-hidden="true" />
                 </a>
               </div>
-            </Tilt3DCard>
+            </article>
           ))}
         </div>
       </div>

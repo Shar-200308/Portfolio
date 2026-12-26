@@ -1,4 +1,4 @@
-import { Suspense, lazy, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   BrowserRouter as Router,
   Routes,
@@ -6,29 +6,17 @@ import {
   Navigate,
   useLocation,
 } from "react-router-dom";
+import "./App.css";
 import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
 import ScrollToTop from "./components/ScrollToTop";
 import PageProgressBar from "./components/PageProgressBar";
-import WelcomePortal from "./components/WelcomePortal";
 import Home from "./Pages/Home";
 import About from "./Pages/about";
 import Skills from "./Pages/skills";
 import Projects from "./Pages/projects";
 import Certifications from "./Pages/certifications";
 import Contact from "./Pages/Contact";
-import "./App.css";
-
-const Scene3DBackground = lazy(() => import("./components/Scene3DBackground"));
-
-function resolveSceneMode(pathname, hasEntered) {
-  if (!hasEntered) return "welcome";
-  if (pathname === "/about") return "about";
-  if (pathname === "/skills") return "skills";
-  if (pathname === "/projects") return "projects";
-  if (pathname === "/certificate") return "certificate";
-  if (pathname === "/contact") return "contact";
-  return "home";
-}
 
 function AnimatedRoutes() {
   const location = useLocation();
@@ -48,62 +36,43 @@ function AnimatedRoutes() {
   );
 }
 
-function PortfolioShell({ hasEntered, isWarping, onStartUnlock, onEnter, onLock }) {
-  const location = useLocation();
-  const sceneMode = resolveSceneMode(location.pathname, hasEntered);
-
-  return (
-    <>
-      <Suspense fallback={null}>
-        <Scene3DBackground mode={sceneMode} warping={isWarping} />
-      </Suspense>
-      {!hasEntered ? (
-        <WelcomePortal onStartUnlock={onStartUnlock} onEnter={onEnter} />
-      ) : (
-        <>
-          <ScrollToTop />
-          <Navbar onLock={onLock} />
-          <PageProgressBar />
-          <main>
-            <AnimatedRoutes />
-          </main>
-        </>
-      )}
-    </>
-  );
+function getInitialTheme() {
+  try {
+    const saved = localStorage.getItem("portfolio_theme");
+    if (saved === "light" || saved === "dark") {
+      return saved;
+    }
+  } catch {
+    // Ignore storage access errors in restricted environments
+  }
+  return "light";
 }
 
 function App() {
-  const [hasEntered, setHasEntered] = useState(() => {
-    return sessionStorage.getItem("portfolio_entered") === "true";
-  });
-  const [isWarping, setIsWarping] = useState(false);
+  const [theme, setTheme] = useState(getInitialTheme);
 
-  function handleStartUnlock() {
-    setIsWarping(true);
-  }
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    try {
+      localStorage.setItem("portfolio_theme", theme);
+    } catch {
+      // Ignore storage access errors
+    }
+  }, [theme]);
 
-  function handleEnter() {
-    sessionStorage.setItem("portfolio_entered", "true");
-    setIsWarping(false);
-    setHasEntered(true);
-  }
-
-  function handleLock() {
-    sessionStorage.removeItem("portfolio_entered");
-    setIsWarping(false);
-    setHasEntered(false);
+  function handleToggleTheme() {
+    setTheme((prev) => (prev === "light" ? "dark" : "light"));
   }
 
   return (
     <Router>
-      <PortfolioShell
-        hasEntered={hasEntered}
-        isWarping={isWarping}
-        onStartUnlock={handleStartUnlock}
-        onEnter={handleEnter}
-        onLock={handleLock}
-      />
+      <ScrollToTop />
+      <Navbar theme={theme} onToggleTheme={handleToggleTheme} />
+      <PageProgressBar />
+      <main>
+        <AnimatedRoutes />
+      </main>
+      <Footer />
     </Router>
   );
 }
